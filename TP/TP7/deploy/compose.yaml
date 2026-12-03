@@ -5,6 +5,7 @@
 services:
   api:
     image: ${MAINTAI_IMAGE:?indiquez MAINTAI_IMAGE dans .env}   # l'image publiée par la CI, pas de build
+    platform: linux/amd64
     env_file: .env
     ports:
       - "8000:8000"
@@ -16,6 +17,7 @@ services:
 
   ui:
     image: ${MAINTAI_IMAGE:?indiquez MAINTAI_IMAGE dans .env}
+    platform: linux/amd64
     command: ["python", "-m", "streamlit", "run", "ui/app.py",
               "--server.address=0.0.0.0", "--server.port=8501", "--server.headless=true"]
     environment:
