@@ -65,10 +65,10 @@ Après le sprint 2 : le même [run CI](https://github.com/co0kayn/repo_tp7/actio
 Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-ghcr.io/co0kayn/maintai:v0.5.1
+ghcr.io/co0kayn/maintai:v0.5.2
 ```
 
-Run de publication multi-architecture réussi : [Actions run 47095665598](https://github.com/co0kayn/repo_tp7/actions/runs/47095665598). L'image fournit `linux/amd64` et `linux/arm64`.
+Publication multi-architecture réussie : [run v0.5.1](https://github.com/co0kayn/repo_tp7/actions/runs/47095665598) et [run v0.5.2](https://github.com/co0kayn/repo_tp7/actions/runs/47100288418). Les images fournissent `linux/amd64` et `linux/arm64`.
 
 Sur le Mac de déploiement, sortie de `docker compose ps` :
 
@@ -105,9 +105,11 @@ Mise à jour puis retour arrière :
 
 | Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
 |---|---|---|---|
-| version 1 | `v0.5.0` | Non démarrée sur ARM64 (`exec format error`) | — |
-| version 2 | `v0.5.1` | `0.5.1` | API saine quelques secondes après le démarrage; durée non chronométrée |
-| retour arrière | `v0.5.0` | Non testé : cette image ne contient pas de variante ARM64 | — |
+| version 1 | `v0.5.1` | `0.5.1` | Démarrage initial non chronométré |
+| version 2 | `v0.5.2` | `0.5.2` | 4,54 s entre `docker compose up -d` et l'API prête |
+| retour arrière | `v0.5.1` | `0.5.1` | 3,39 s |
+
+Note : `v0.5.0` était AMD64 uniquement et ne démarrait pas sur ce Mac ARM64 (`exec format error`). Les versions `v0.5.1` et `v0.5.2` sont multi-architecture.
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
@@ -150,11 +152,11 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : [PR #1](https://github.com/co0kayn/repo_tp7/pull/1), fusionnée après vérification.
-- La CI est verte sur la pull request : oui; tests et build de l'image réussis.
-- Le tag `tp7` existe sur GitHub : oui.
+- Lien de la pull request : [PR #1](https://github.com/co0kayn/repo_tp7/pull/1) (multi-architecture) et [PR #2](https://github.com/co0kayn/repo_tp7/pull/2) (version de rollback), toutes deux fusionnées.
+- La CI est verte sur les pull requests : oui; tests et build réussis.
+- Le tag `tp7` existe sur GitHub : oui; à replacer sur le commit final après ce compte rendu.
 - `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés. Les artefacts de déploiement sont ignorés.
 
 ## 9. Ce qui reste flou
 
-La publication GHCR, le tag `v0.5.1` et le déploiement local ARM64 sont vérifiés. Il reste à tester depuis un autre PC et à effectuer un retour arrière avec deux versions compatibles.
+Les publications GHCR `v0.5.1`/`v0.5.2`, le déploiement local ARM64 et le retour arrière `v0.5.2` → `v0.5.1` sont vérifiés. Il reste à confirmer l'accès depuis un autre PC et à replacer le tag `tp7` sur le commit final.
