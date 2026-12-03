@@ -4,6 +4,8 @@ __pycache__/
 .pytest_cache/
 data/*.csv
 models/
+deploy/data/*.csv
+deploy/models/
 .env
 dist/
 build/
