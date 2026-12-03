@@ -14,7 +14,7 @@ MaintAI doit pouvoir être exécuté sur le PC d'un camarade sans y installer Py
 
 ## Décision
 
-Retenir l'option 3. GitHub Actions teste le code et construit l'image; un tag `v*` publie l'image sur GHCR. Le modèle et les données entraînés par ce run sont téléchargés comme artefact, puis placés à côté de `deploy/compose.yaml`. Le PC de déploiement choisit la version avec `MAINTAI_IMAGE` dans son fichier `.env`.
+Retenir l'option 3. GitHub Actions teste le code et construit une image multi-architecture (`linux/amd64` et `linux/arm64`); un tag `v*` publie l'image sur GHCR. Le modèle et les données entraînés par ce run sont téléchargés comme artefact, puis placés à côté de `deploy/compose.yaml`. Le PC de déploiement choisit la version avec `MAINTAI_IMAGE` dans son fichier `.env`.
 
 ## Conséquences
 

@@ -50,9 +50,14 @@ def test_image_is_built_only_after_green_tests():
 def test_image_is_published_only_for_version_tags_without_a_written_password():
     job = workflow()["jobs"]["image"]
     assert job["permissions"]["packages"] == "write"
-    push = next(s for s in job["steps"] if "docker push" in s.get("run", ""))
-    assert "refs/tags/v" in push["if"]
-    assert "secrets.GITHUB_TOKEN" in push["run"]
+    login = next(s for s in job["steps"] if s.get("uses", "").startswith("docker/login-action@"))
+    assert "refs/tags/v" in login["if"]
+    assert login["with"]["password"] == "${{ secrets.GITHUB_TOKEN }}"
+
+    publish = next(s for s in job["steps"] if s.get("uses", "").startswith("docker/build-push-action@"))
+    assert "refs/tags/v" in publish["if"]
+    assert publish["with"]["push"] is True
+    assert set(publish["with"]["platforms"].split(",")) == {"linux/amd64", "linux/arm64"}
 
 
 def test_deploy_compose_pulls_the_published_image():
