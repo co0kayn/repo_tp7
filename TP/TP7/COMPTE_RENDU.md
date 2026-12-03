@@ -156,7 +156,7 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 - Lien de la pull request : [PR #1](https://github.com/co0kayn/repo_tp7/pull/1) (multi-architecture) et [PR #2](https://github.com/co0kayn/repo_tp7/pull/2) (version de rollback), toutes deux fusionnées.
 - La CI est verte sur les pull requests : oui; tests et build réussis.
-- Le tag `tp7` existe sur GitHub et pointe sur le commit final `d0eca26`.
+- Le tag `tp7` existe sur GitHub et pointe sur le commit final de la remise.
 - `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés. Les artefacts de déploiement sont ignorés.
 
 ## 9. Ce qui reste flou
