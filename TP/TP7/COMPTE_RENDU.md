@@ -83,7 +83,9 @@ deploy-ui-1    ghcr.io/co0kayn/maintai:v0.5.1   ui        Up
 | `GET /health` (sur le Mac) | `http://localhost:8000/health` | `{"status":"ok","model_loaded":true}` |
 | l'interface Streamlit (sur le Mac) | `http://localhost:8501` | HTTP 200 |
 | `simulate --url ... --hotter 15` (sur le Mac) | `http://127.0.0.1:8000` | 50 relevés envoyés, 19 alertes |
-| Tests depuis un autre PC | `http://<IP>:8000` et `http://<IP>:8501` | À faire |
+| `GET /health` depuis un autre appareil | `http://192.168.28.205:8000/health` | `status: ok`, modèle chargé |
+| l'interface Streamlit depuis un autre appareil | `http://192.168.28.205:8501` | Tableau de bord affiché |
+| `simulate --url ... --hotter 15` depuis un autre PC | `http://192.168.28.205:8000` | À exécuter depuis le PC client |
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
@@ -154,9 +156,9 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 - Lien de la pull request : [PR #1](https://github.com/co0kayn/repo_tp7/pull/1) (multi-architecture) et [PR #2](https://github.com/co0kayn/repo_tp7/pull/2) (version de rollback), toutes deux fusionnées.
 - La CI est verte sur les pull requests : oui; tests et build réussis.
-- Le tag `tp7` existe sur GitHub : oui; à replacer sur le commit final après ce compte rendu.
+- Le tag `tp7` existe sur GitHub et pointe sur le commit final `d0eca26`.
 - `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés. Les artefacts de déploiement sont ignorés.
 
 ## 9. Ce qui reste flou
 
-Les publications GHCR `v0.5.1`/`v0.5.2`, le déploiement local ARM64 et le retour arrière `v0.5.2` → `v0.5.1` sont vérifiés. Il reste à confirmer l'accès depuis un autre PC et à replacer le tag `tp7` sur le commit final.
+Les publications GHCR `v0.5.1`/`v0.5.2`, les accès santé/interface depuis un autre appareil, le déploiement ARM64 et le retour arrière `v0.5.2` → `v0.5.1` sont vérifiés. Il reste à envoyer les relevés de simulation depuis le PC client et noter son résultat.
