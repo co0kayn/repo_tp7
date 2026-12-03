@@ -19,7 +19,7 @@ Retenir l'option 3. GitHub Actions teste le code et construit une image multi-ar
 ## Conséquences
 
 - Le déploiement ne nécessite ni Python ni le dépôt source, seulement Docker, `compose.yaml`, le fichier `.env`, le modèle et les données.
-- Pour revenir en arrière, remettre dans `.env` le tag précédent, par exemple `v0.5.0`, puis exécuter `docker compose up -d`.
+- Pour revenir en arrière, remettre dans `.env` le tag précédent, par exemple `v0.5.1`, puis exécuter `docker compose up -d`.
 - L'image et l'artefact du modèle doivent provenir du même run CI; conserver le tag et son artefact ensemble.
 - GHCR doit être accessible et le paquet public, ou le PC doit être authentifié. La clé API reste dans `.env` et ne doit jamais être publiée.
 - Cette solution ne fournit pas de haute disponibilité, de déploiement automatique sur le PC distant, ni de surveillance managée. Elle convient à une démonstration sur quelques machines, mais demande une plateforme plus robuste si le service devient critique.

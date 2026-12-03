@@ -111,7 +111,7 @@ Le fichier `.github/workflows/ci.yml` est à la **racine du dépôt** (GitHub ne
 Un tag `v*` publie en plus l'image sur `ghcr.io/<compte>/maintai:<tag>`.
 
 ```bash
-git tag v0.5.1 && git push origin v0.5.1       # publie ghcr.io/<compte>/maintai:v0.5.1 (AMD64 + ARM64)
+git tag v0.5.2 && git push origin v0.5.2       # publie ghcr.io/<compte>/maintai:v0.5.2 (AMD64 + ARM64)
 ```
 
 Sur la machine de déploiement (Docker seulement), dans un dossier avec `deploy/compose.yaml`,
