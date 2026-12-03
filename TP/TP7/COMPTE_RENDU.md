@@ -1,0 +1,149 @@
+# Compte rendu · TP7 : intégration continue, surveillance et déploiement
+
+**Groupe :** …  ·  **Membres :** …  ·  **Date :** …
+
+> Remplissez chaque partie dans ce fichier, puis rendez-le avec la pull request du TP7.
+> Collez les sorties du terminal entre les lignes ``` (trois accents graves).
+
+---
+
+## 1. Mise en place (dans `TP/TP7`)
+
+Où se trouve votre fichier `ci.yml` dans le dépôt (chemin complet depuis la racine) ?
+
+Dans cette copie locale : `.github/workflows/ci.yml`. Le dépôt Git du groupe n'est pas présent dans cet espace de travail, donc son chemin final dans le dépôt doit être confirmé.
+
+Dernière ligne de `python -m pytest` après la mise en place : `50 passed` (après les corrections des sprints 1 et 2, sous Python 3.14). Le test initial n'a pas été exécuté car `pytest` n'était pas installé.
+
+## 2. Sprint 1 : le fichier ci.yml
+
+Votre fichier `ci.yml` (les deux jobs) : [`.github/workflows/ci.yml`](./.github/workflows/ci.yml). Cette copie est autonome; confirmez son emplacement et le `working-directory` quand vous l'intégrez au dépôt du groupe.
+
+Le premier run de la pull request :
+
+| Question | Réponse |
+|---|---|
+| lien du run (onglet Actions) | Non disponible : cette copie n'a pas de dépôt Git/remote configuré |
+| durée | Non mesurée : aucun run GitHub Actions |
+| étape en échec | Non mesurée : aucun run GitHub Actions |
+| étapes et job « skipped » | Non mesurés : aucun run GitHub Actions |
+| tests en échec (journal de l'étape rouge) | Non disponibles : aucun run GitHub Actions |
+
+**Piège.** Avec `ci.yml` resté dans `TP/TP7/.github/workflows/`, que montre l'onglet Actions ? Pourquoi ?
+
+Le workflow n'est pas découvert et l'onglet Actions ne montre pas de run pour ce fichier : GitHub ne lit les workflows que dans `.github/workflows/` à la racine du dépôt.
+
+Pourquoi ne faut-il pas fusionner une pull request rouge ?
+
+Le run rouge signifie qu'au moins une vérification a échoué; fusionner ferait entrer un changement non validé dans `main`.
+
+## 3. Sprint 2 : surveiller
+
+Trois lignes de `docker compose logs api` (la vérification locale a utilisé Uvicorn directement, Docker Desktop n'était pas disponible) :
+
+```
+INFO GET /health 200 1.8 ms
+INFO POST /v1/predict 200 4.4 ms
+INFO GET /stats 200 0.8 ms
+```
+
+Réponse de `GET /stats` après vos essais :
+
+```
+{"requests":101,"errors":0,"mean_latency_ms":1.4,"by_status":{"200":101}}
+```
+
+| Relevés envoyés | Commande | Sortie de `python -m maintai.drift` (variable, écart) | Code de sortie |
+|---|---|---|---|
+| normaux | `simulate --key ...` | 50 relevés : écarts 0.02, 0.06, 0.02, 0.12 ; pas de dérive | 0 |
+| puis plus chauds | `simulate --key ... --hotter 15 --seed 2` | 100 relevés cumulés : `temperature_c` 0.76, DÉRIVE | 1 |
+
+Le run de la pull request après le sprint 2 : non disponible, faute de dépôt GitHub configuré pour cette copie.
+
+## 4. Sprint 3 : publier et déployer
+
+Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
+
+```
+Non publié : aucun tag `v0.5.0` ni dépôt GitHub distant disponible.
+```
+
+Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
+
+```
+(collez ici)
+```
+
+| Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
+|---|---|---|
+| `GET /health` | `http://<IP>:8000/health` | |
+| l'interface Streamlit | `http://<IP>:8501` | |
+| `simulate --url ... --hotter 15` | | |
+
+Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
+
+```
+(collez ici)
+```
+
+Pourquoi l'écart de `temperature_c` est-il plus grand ici qu'au sprint 2, pour des relevés aussi chauds ?
+
+Au sprint 2, le journal contient 50 relevés normaux et 50 relevés chauds : la moyenne des deux groupes réduit l'écart. Sur le PC de déploiement, les relevés envoyés sont uniquement chauds, donc l'écart à la référence d'entraînement est plus grand.
+
+Mise à jour puis retour arrière :
+
+| Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
+|---|---|---|---|
+| version 1 | | | |
+| version 2 | | | |
+| retour arrière | | | |
+
+Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
+
+Docker/Compose, `compose.yaml`, un `.env` avec l'image et la clé, et les dossiers `models/` et `data/` de l'artefact. Il n'y a ni Python ni le code source MaintAI.
+
+## 5. Comparaison : MLflow + Docker + GitHub Actions, Kubeflow, Azure ML
+
+Une page au plus. Complétez le tableau avec la démonstration et vos lectures.
+
+| Critère | Notre chaîne (MLflow, DVC, Docker, Actions) | Kubeflow | Azure ML |
+|---|---|---|---|
+| Où ça tourne | PC/Docker; GitHub Actions pour CI | Cluster Kubernetes | Services cloud Azure |
+| Ce qu'il faut installer ou payer | Docker; limites/quota du registre et de CI à vérifier | Cluster Kubernetes à exploiter, stockage et calcul | Abonnement Azure et ressources de calcul/stockage utilisées |
+| Suivi des expériences | MLflow | Composants/stockage à configurer dans le cluster | Azure ML, service géré |
+| Pipeline d'entraînement planifié | GitHub Actions déclenché par push/tag; planification à ajouter | Kubeflow Pipelines, adapté aux pipelines orchestrés | Jobs et pipelines Azure ML |
+| Mise en service du modèle | Image GHCR + Compose, modèle fourni par artefact | Serving sur Kubernetes, à configurer | Endpoints/services Azure ML |
+| Surveillance | `/health`, `/stats`, journaux et détection de dérive MaintAI | À configurer dans l'environnement Kubernetes | Outils Azure intégrés, configuration et coûts à prévoir |
+| Quand ça vaut la complexité | Petite équipe, démonstration, peu de machines | Plusieurs pipelines/modèles, volumes et équipes nécessitant Kubernetes | Organisation déjà sur Azure, besoin de services gérés |
+
+Pour MaintAI aujourd'hui, nous recommandons Docker Compose, GHCR et GitHub Actions. Nous réévaluerions Kubeflow si l'orchestration Kubernetes et les pipelines nombreux devenaient nécessaires, ou Azure ML si l'organisation adoptait Azure et souhaitait des services managés.
+
+Le workflow publie l'image sur GHCR pour un tag `v*`; le modèle et les données viennent de l'artefact du run CI associé. Le déploiement choisit le tag dans `.env`; revenir en arrière consiste à remettre le tag précédent puis relancer `docker compose up -d`.
+
+## 6. Décision : l'ADR 006
+
+Dans `docs/adr/006-deploiement.md` : comment l'image et le modèle arrivent sur le PC de déploiement, et comment revenir en arrière. Résumez en deux phrases :
+
+GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR et le modèle/données sont téléchargés comme artefact du même run pour le PC de déploiement. Pour revenir en arrière, remettre dans `.env` le tag précédent puis lancer `docker compose up -d`.
+
+## 7. Questions de compréhension
+
+1. Intégration continue : que vérifie-t-elle, et que ne vérifie-t-elle pas ?
+   Elle vérifie lint, génération/entraînement, tests et construction de l'image; elle ne prouve pas que le modèle prédit correctement dans le monde réel ni que le déploiement chez un utilisateur fonctionne.
+2. Pourquoi l'image n'est-elle publiée que pour un tag `v*`, et pas à chaque push ?
+   Le tag représente une version publiée et reproductible; les autres pushes sont testés mais ne doivent pas automatiquement remplacer l'image livrable.
+3. Le mot de passe de ghcr.io n'apparaît nulle part dans `ci.yml`. D'où vient-il ?
+   GitHub fournit un `GITHUB_TOKEN` temporaire au workflow; le secret n'est pas écrit dans le dépôt.
+4. `/health` répond `ok` mais les prédictions sont fausses. Lequel des trois niveaux de surveillance peut le voir ?
+   Le niveau de surveillance du modèle (dérive des entrées), en plus des journaux et métriques si les erreurs sont visibles. `/health` ne teste que la disponibilité du service.
+
+## 8. Le rendu Git
+
+- Lien de la pull request : non créée; cette copie n'est pas un dépôt Git.
+- La CI est verte sur la pull request : non vérifiable; aucune pull request.
+- Le tag `tp7` existe sur GitHub : non vérifiable; aucun dépôt distant.
+- `git status` avant le commit : non disponible; aucun dépôt Git.
+
+## 9. Ce qui reste flou
+
+Le run GitHub Actions, la publication GHCR, le déploiement sur un autre PC et le retour arrière restent à vérifier une fois que le dépôt Git du groupe et Docker Desktop sont disponibles.
