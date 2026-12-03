@@ -85,7 +85,9 @@ deploy-ui-1    ghcr.io/co0kayn/maintai:v0.5.1   ui        Up
 | `simulate --url ... --hotter 15` (sur le Mac) | `http://127.0.0.1:8000` | 50 relevés envoyés, 19 alertes |
 | `GET /health` depuis un autre appareil | `http://192.168.28.205:8000/health` | `status: ok`, modèle chargé |
 | l'interface Streamlit depuis un autre appareil | `http://192.168.28.205:8501` | Tableau de bord affiché |
-| `simulate --url ... --hotter 15` depuis un autre PC | `http://192.168.28.205:8000` | À exécuter depuis le PC client |
+| `simulate --url ... --hotter 15 --seed 2` depuis le PC client | `http://192.168.28.205:8000` | 50 relevés envoyés, 19 alertes |
+
+`GET /` renvoie `{"detail":"Not Found"}` car l'API n'expose pas de route racine. Pour vérifier sa disponibilité, utiliser `GET /health`; la simulation ci-dessus confirme que le client peut aussi envoyer des prédictions.
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
@@ -161,4 +163,4 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 ## 9. Ce qui reste flou
 
-Les publications GHCR `v0.5.1`/`v0.5.2`, les accès santé/interface depuis un autre appareil, le déploiement ARM64 et le retour arrière `v0.5.2` → `v0.5.1` sont vérifiés. Il reste à envoyer les relevés de simulation depuis le PC client et noter son résultat.
+Les publications GHCR `v0.5.1`/`v0.5.2`, les accès santé/interface et la simulation depuis un autre appareil, le déploiement ARM64 et le retour arrière `v0.5.2` → `v0.5.1` sont vérifiés.
