@@ -19,15 +19,15 @@ Dernière ligne de `python -m pytest` après la mise en place : `50 passed` (apr
 
 Votre fichier `ci.yml` (les deux jobs) : [`.github/workflows/ci.yml`](./.github/workflows/ci.yml). Cette copie est autonome; confirmez son emplacement et le `working-directory` quand vous l'intégrez au dépôt du groupe.
 
-Le premier run de la pull request :
+Premier run CI (il a été déclenché par un push sur `main`; aucune pull request n'a été créée) :
 
 | Question | Réponse |
 |---|---|
-| lien du run (onglet Actions) | Non disponible : cette copie n'a pas de dépôt Git/remote configuré |
-| durée | Non mesurée : aucun run GitHub Actions |
-| étape en échec | Non mesurée : aucun run GitHub Actions |
-| étapes et job « skipped » | Non mesurés : aucun run GitHub Actions |
-| tests en échec (journal de l'étape rouge) | Non disponibles : aucun run GitHub Actions |
+| lien du run (onglet Actions) | [Run 47086499778](https://github.com/co0kayn/repo_tp7/actions/runs/47086499778) |
+| durée | 2 min 19 s |
+| étape en échec | Aucune |
+| étapes et job « skipped » | L'étape de publication GHCR a été ignorée (déclenchement par push, pas par tag); aucun job ignoré |
+| tests en échec (journal de l'étape rouge) | Aucun : 50 tests réussis |
 
 **Piège.** Avec `ci.yml` resté dans `TP/TP7/.github/workflows/`, que montre l'onglet Actions ? Pourquoi ?
 
@@ -58,7 +58,7 @@ Réponse de `GET /stats` après vos essais :
 | normaux | `simulate --key ...` | 50 relevés : écarts 0.02, 0.06, 0.02, 0.12 ; pas de dérive | 0 |
 | puis plus chauds | `simulate --key ... --hotter 15 --seed 2` | 100 relevés cumulés : `temperature_c` 0.76, DÉRIVE | 1 |
 
-Le run de la pull request après le sprint 2 : non disponible, faute de dépôt GitHub configuré pour cette copie.
+Après le sprint 2 : le même [run CI](https://github.com/co0kayn/repo_tp7/actions/runs/47086499778) a réussi sur `main` (push, pas pull request); 50 tests réussis et image construite. La publication GHCR a été ignorée car ce n'était pas un tag `v*`.
 
 ## 4. Sprint 3 : publier et déployer
 
@@ -140,10 +140,10 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 ## 8. Le rendu Git
 
 - Lien de la pull request : non créée; cette copie n'est pas un dépôt Git.
-- La CI est verte sur la pull request : non vérifiable; aucune pull request.
-- Le tag `tp7` existe sur GitHub : non vérifiable; aucun dépôt distant.
-- `git status` avant le commit : non disponible; aucun dépôt Git.
+- La CI est verte sur la pull request : aucune pull request; le run sur `main` est vert.
+- Le tag `tp7` existe sur GitHub : pas encore créé.
+- `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés.
 
 ## 9. Ce qui reste flou
 
-Le run GitHub Actions, la publication GHCR, le déploiement sur un autre PC et le retour arrière restent à vérifier une fois que le dépôt Git du groupe et Docker Desktop sont disponibles.
+La publication GHCR doit être vérifiée après le push d'un tag `v*`. Le déploiement sur un autre PC et le retour arrière restent à tester avec Docker Desktop.
