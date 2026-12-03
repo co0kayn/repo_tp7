@@ -11,13 +11,13 @@
 
 Où se trouve votre fichier `ci.yml` dans le dépôt (chemin complet depuis la racine) ?
 
-Dans cette copie locale : `.github/workflows/ci.yml`. Le dépôt Git du groupe n'est pas présent dans cet espace de travail, donc son chemin final dans le dépôt doit être confirmé.
+Dans le dépôt `repo_tp7` : `.github/workflows/ci.yml` (à la racine du dépôt).
 
 Dernière ligne de `python -m pytest` après la mise en place : `50 passed` (après les corrections des sprints 1 et 2, sous Python 3.14). Le test initial n'a pas été exécuté car `pytest` n'était pas installé.
 
 ## 2. Sprint 1 : le fichier ci.yml
 
-Votre fichier `ci.yml` (les deux jobs) : [`.github/workflows/ci.yml`](./.github/workflows/ci.yml). Cette copie est autonome; confirmez son emplacement et le `working-directory` quand vous l'intégrez au dépôt du groupe.
+Votre fichier `ci.yml` (les deux jobs) : [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml). Le projet se trouve dans `TP/TP7`, conformément au `working-directory` du workflow.
 
 Premier run CI (il a été déclenché par un push sur `main`; aucune pull request n'a été créée) :
 
@@ -65,40 +65,49 @@ Après le sprint 2 : le même [run CI](https://github.com/co0kayn/repo_tp7/actio
 Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-ghcr.io/co0kayn/maintai:v0.5.0
+ghcr.io/co0kayn/maintai:v0.5.1
 ```
 
-Run de publication réussi : [Actions run 47087031918](https://github.com/co0kayn/repo_tp7/actions/runs/47087031918).
+Run de publication multi-architecture réussi : [Actions run 47095665598](https://github.com/co0kayn/repo_tp7/actions/runs/47095665598). L'image fournit `linux/amd64` et `linux/arm64`.
 
-Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
+Sur le Mac de déploiement, sortie de `docker compose ps` :
 
 ```
-(collez ici)
+NAME           IMAGE                            SERVICE   STATUS
+deploy-api-1   ghcr.io/co0kayn/maintai:v0.5.1   api       Up
+deploy-ui-1    ghcr.io/co0kayn/maintai:v0.5.1   ui        Up
 ```
 
-| Essai, depuis un **autre** PC | Adresse utilisée | Réponse |
+| Essai | Adresse utilisée | Réponse |
 |---|---|---|
-| `GET /health` | `http://<IP>:8000/health` | |
-| l'interface Streamlit | `http://<IP>:8501` | |
-| `simulate --url ... --hotter 15` | | |
+| `GET /health` (sur le Mac) | `http://localhost:8000/health` | `{"status":"ok","model_loaded":true}` |
+| l'interface Streamlit (sur le Mac) | `http://localhost:8501` | HTTP 200 |
+| `simulate --url ... --hotter 15` (sur le Mac) | `http://127.0.0.1:8000` | 50 relevés envoyés, 19 alertes |
+| Tests depuis un autre PC | `http://<IP>:8000` et `http://<IP>:8501` | À faire |
 
 Sortie de `docker compose exec api python -m maintai.drift` sur le PC de déploiement :
 
 ```
-(collez ici)
+50 relevés reçus, comparés à 5000 relevés d'entraînement
+  temperature_c    écart  1.54   DÉRIVE
+  vibration_mm_s   écart  0.01   ok
+  load_pct         écart  0.06   ok
+  runtime_hours    écart  0.14   ok
+Dérive sur : temperature_c. Vérifiez les capteurs, puis réentraînez si besoin.
+Code de sortie : 1
 ```
 
 Pourquoi l'écart de `temperature_c` est-il plus grand ici qu'au sprint 2, pour des relevés aussi chauds ?
 
-Au sprint 2, le journal contient 50 relevés normaux et 50 relevés chauds : la moyenne des deux groupes réduit l'écart. Sur le PC de déploiement, les relevés envoyés sont uniquement chauds, donc l'écart à la référence d'entraînement est plus grand.
+Au sprint 2, le journal contenait 50 relevés normaux et 50 relevés chauds : la moyenne des deux groupes réduisait l'écart. Ici, les 50 relevés testés étaient tous chauds, donc l'écart à la référence d'entraînement est plus grand.
 
 Mise à jour puis retour arrière :
 
 | Étape | Valeur de `MAINTAI_IMAGE` | Version affichée dans `/docs` | Durée |
 |---|---|---|---|
-| version 1 | | | |
-| version 2 | | | |
-| retour arrière | | | |
+| version 1 | `v0.5.0` | Non démarrée sur ARM64 (`exec format error`) | — |
+| version 2 | `v0.5.1` | `0.5.1` | API saine quelques secondes après le démarrage; durée non chronométrée |
+| retour arrière | `v0.5.0` | Non testé : cette image ne contient pas de variante ARM64 | — |
 
 Que faut-il sur le PC de déploiement ? Qu'est-ce qui n'y est **pas** ?
 
@@ -141,11 +150,11 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 ## 8. Le rendu Git
 
-- Lien de la pull request : non créée; cette copie n'est pas un dépôt Git.
-- La CI est verte sur la pull request : aucune pull request; le run sur `main` est vert.
+- Lien de la pull request : [PR #1](https://github.com/co0kayn/repo_tp7/pull/1), fusionnée après vérification.
+- La CI est verte sur la pull request : oui; tests et build de l'image réussis.
 - Le tag `tp7` existe sur GitHub : oui.
-- `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés.
+- `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés. Les artefacts de déploiement sont ignorés.
 
 ## 9. Ce qui reste flou
 
-La publication GHCR et les tags `v0.5.0` et `tp7` sont vérifiés. Le déploiement sur un autre PC et le retour arrière restent à tester avec Docker Desktop.
+La publication GHCR, le tag `v0.5.1` et le déploiement local ARM64 sont vérifiés. Il reste à tester depuis un autre PC et à effectuer un retour arrière avec deux versions compatibles.
