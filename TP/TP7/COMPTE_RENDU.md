@@ -65,8 +65,10 @@ Après le sprint 2 : le même [run CI](https://github.com/co0kayn/repo_tp7/actio
 Le nom complet de l'image publiée (dernière ligne de l'étape « Publier l'image ») :
 
 ```
-Non publié : aucun tag `v0.5.0` ni dépôt GitHub distant disponible.
+ghcr.io/co0kayn/maintai:v0.5.0
 ```
+
+Run de publication réussi : [Actions run 47087031918](https://github.com/co0kayn/repo_tp7/actions/runs/47087031918).
 
 Sur le PC de déploiement (prénom du membre : …), sortie de `docker compose ps` :
 
@@ -141,9 +143,9 @@ GitHub Actions teste et construit l'image; le tag `v*` publie l'image sur GHCR e
 
 - Lien de la pull request : non créée; cette copie n'est pas un dépôt Git.
 - La CI est verte sur la pull request : aucune pull request; le run sur `main` est vert.
-- Le tag `tp7` existe sur GitHub : pas encore créé.
+- Le tag `tp7` existe sur GitHub : oui.
 - `git status` avant le commit : `.env`, `models/`, `logs/` et `data/*.csv` n'apparaissaient pas parmi les fichiers ajoutés.
 
 ## 9. Ce qui reste flou
 
-La publication GHCR doit être vérifiée après le push d'un tag `v*`. Le déploiement sur un autre PC et le retour arrière restent à tester avec Docker Desktop.
+La publication GHCR et les tags `v0.5.0` et `tp7` sont vérifiés. Le déploiement sur un autre PC et le retour arrière restent à tester avec Docker Desktop.
